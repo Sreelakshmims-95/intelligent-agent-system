@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>AI Calculator</title>
+</head>
+<body>
+<h1>AI Calculator (LangGraph + Spring Boot)</h1>
+
+<input id="query" type="text" placeholder="Ex: Add 3 and 4, then multiply by 2" size="50" />
+<button onclick="callAi()">Calculate</button>
+
+<h3>Result:</h3>
+<pre id="result"></pre>
+
+<script>
+    async function callAi() {
+      const query = document.getElementById("query").value;
+      const resultEl = document.getElementById("result");
+      resultEl.textContent = "Thinking...";
+
+      try {
+        const res = await fetch("/ai/calc", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ query })
+        });
+
+        if (!res.ok) {
+          resultEl.textContent = "Error: " + res.status;
+          return;
+        }
+
+        const data = await res.json();
+        resultEl.textContent = data.answer + "\n\nLLM calls: " + data.llm_calls;
+      } catch (err) {
+        resultEl.textContent = "Error: " + err;
+      }
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+services:
+  ai-service:
+    build:
+      context: ./langgraph-demo
+      dockerfile: Dockerfile.python
+    container_name: ai-service
+    environment:
+      - GROQ_API_KEY=${GROQ_API_KEY}
+
+    ports:
+      - "8000:8000"
+
+  spring-app:
+    build:
+      context: ./ai-project
+      dockerfile: Dockerfile.spring
+    container_name: spring-app
+    depends_on:
+      - ai-service
+    ports:
+      - "8080:8080"
+    environment:
+      # IMPORTANT: Python service URL INSIDE DOCKER NETWORK
+      - PY_AI_URL=http://ai-service:8000/api/calc
